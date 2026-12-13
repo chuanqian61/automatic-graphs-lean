@@ -1,0 +1,33 @@
+name: Lean kernel reproduction
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check archived source integrity
+        run: bash scripts/check-archive.sh
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Obtain pinned Mathlib
+        run: bash scripts/setup-mathlib.sh "$RUNNER_TEMP/mathlib4"
+      - name: Clean compile and kernel replay
+        env:
+          MATHLIB_ROOT: ${{ runner.temp }}/mathlib4
+        run: |
+          set -o pipefail
+          bash check.sh 2>&1 | tee replay.log
+          python3 audit/verify_final_logs.py order.txt replay.log
+      - name: Preserve reproduction log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-replay
+          path: replay.log
+          if-no-files-found: warn

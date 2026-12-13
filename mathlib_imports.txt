@@ -1,0 +1,10 @@
+Lean.Elab.Tactic.Omega
+Mathlib.Computability.Halting
+Mathlib.Computability.Partrec
+Mathlib.Computability.TMToPartrec
+Mathlib.Data.Fintype.Card
+Mathlib.Data.Fintype.EquivFin
+Mathlib.Data.Fintype.Pi
+Mathlib.Data.Fintype.Prod
+Mathlib.Data.Nat.Find
+Std
